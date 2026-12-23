@@ -15,14 +15,14 @@ export interface FinalLetterConfig {
 }
 
 export const FINAL_LETTER: FinalLetterConfig = {
-  dateLabel: '[Date — e.g. December 2026]',
-  salutation: 'My dearest [Name],',
+  dateLabel: 'December 24, 2026',
+  salutation: 'My Pretty Gorjus bebe gurl,',
   paragraphs: [
-    '[Opening paragraph — Edit src/config/letter.ts to write your personal opening line. Nothing here is auto-generated, so every word belongs completely to you.]',
-    '[Second paragraph — Share why you built these three little worlds and what the ocean, the sunflower garden, and the Smiskis mean to the two of you.]',
-    '[Third paragraph — Add any favorite memories, quiet moments, or things you admire and cherish about her.]',
-    '[Closing paragraph — End with your own heartfelt words about the bouquet and everything ahead of you.]',
+    'Merry Christmas, my love! I hope this letter finds you well and fills your heart with warmth and joy. As we celebrate this special season together, I wanted to take a moment to express my deepest feelings for you.',
+    'The three little worlds I built for you represent the unique places and experiences that are meaningful to us. The ocean symbolizes the vastness of our love, the sunflower garden represents the growth and beauty we share, and the Smiskis embody the joy and laughter we create together.',
+    'I cherish the quiet moments we spend together, the adventures we embark on, and the way you make even ordinary days feel extraordinary.',
+    'As we look forward to what lies ahead, I am grateful for your presence in my life and excited about all the wonderful memories we will continue to create.',
   ],
   closing: 'With all my love,',
-  signature: '[Your Name]',
+  signature: 'Your babyboy mattunah',
 };
