@@ -1,0 +1,6 @@
+{
+  "name": "Our Little Universe",
+  "description": "An interactive multi-page 3D experience featuring three explorable worlds—the Ocean World, the Sunflower Garden, and the Smiski World—leading to a final surprise.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
