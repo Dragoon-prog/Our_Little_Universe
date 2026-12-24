@@ -1,7 +1,7 @@
 import { SITE_META, WORLD_LIST, type WorldId } from '../config/worlds';
 import { getVisitedCount, isAllWorldsVisited, type UniverseProgress } from './progression';
 import type { UniverseAudio } from './audio';
-import { navigateTo } from './navigation';
+import { getHomeUrl, navigateTo, resolveAppUrl } from './navigation';
 
 export interface HudActionButton {
   id: string;
@@ -85,7 +85,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
       </span>
       ${
         showHomeButton
-          ? `<a href="/" class="hud-link-btn" data-nav-home="true" aria-label="Return to Our Little Universe homepage">&larr; Home</a>`
+          ? `<a href="${getHomeUrl()}" class="hud-link-btn" data-nav-home="true" aria-label="Return to Our Little Universe homepage">&larr; Home</a>`
           : ''
       }
     </div>
@@ -153,7 +153,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
     completionHost.innerHTML = `
       <div class="completion-banner" data-testid="completion-banner">
         <p class="completion-line">${escapeHtml(SITE_META.completionMessage)}</p>
-        <a href="/?surprise=1" class="completion-arrow-link" data-testid="return-arrow-link" aria-label="Return to homepage for final surprise">
+        <a href="${resolveAppUrl('/?surprise=1')}" class="completion-arrow-link" data-testid="return-arrow-link" aria-label="Return to homepage for final surprise">
           <span>${escapeHtml(SITE_META.completionArrowMessage)}</span>
           <span aria-hidden="true" style="font-size:1.15rem;">&rarr;</span>
         </a>
@@ -210,7 +210,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
   updateNavLinks();
 
   const homeNav = document.createElement('a');
-  homeNav.href = '/';
+  homeNav.href = getHomeUrl();
   homeNav.className = `dock-btn${currentPage === 'home' ? ' is-active' : ''}`;
   homeNav.textContent = 'Universe';
   homeNav.addEventListener('click', (e) => {
@@ -226,7 +226,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
   const worldNavMap = new Map<WorldId, HTMLAnchorElement>();
   for (const w of WORLD_LIST) {
     const a = document.createElement('a');
-    a.href = w.url;
+    a.href = resolveAppUrl(w.url);
     a.className = `dock-btn${currentPage === w.id ? ' is-active' : ''}`;
     a.setAttribute('data-world-link', w.id);
     const isVisited =

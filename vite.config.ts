@@ -22,7 +22,6 @@ const KNOWN_ROUTES: Record<string, string> = {
 
 function mpaFallbackPlugin(): Plugin {
   return {
-    base: '/Our_Little_Universe/',
     name: 'mpa-clean-routes',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -96,9 +95,21 @@ function mpaFallbackPlugin(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+function normalizeBasePath(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed || trimmed === './') {
+    return './';
+  }
+  if (trimmed === '/') {
+    return '/';
+  }
+  const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
+export default defineConfig(({ command }) => {
   return {
-    base: '/Our_Little_Universe/',
+    base: command === 'build' ? normalizeBasePath(process.env.VITE_BASE_PATH) : '/',
     appType: 'mpa' as const,
     plugins: [
       mpaFallbackPlugin(),
