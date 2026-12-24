@@ -668,6 +668,7 @@ body[data-page="sunflower"] .completion-line {
   font-size: 1.45rem;
   font-weight: 600;
   font-style: italic;
+  white-space: pre-line;
 }
 
 .letter-symbolism {
