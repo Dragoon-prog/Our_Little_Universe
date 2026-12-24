@@ -69,10 +69,6 @@ body {
   isolation: isolate;
 }
 
-#ui-root > * {
-  pointer-events: auto;
-}
-
 #scene-root canvas {
   display: block;
   width: 100%;
@@ -301,6 +297,7 @@ body[data-page="sunflower"] .completion-arrow-link {
   align-items: center;
   max-width: min(920px, 94vw);
   width: fit-content;
+  pointer-events: auto;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
