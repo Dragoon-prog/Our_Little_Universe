@@ -58,6 +58,19 @@ body {
   height: 100%;
   overflow: hidden;
   z-index: 1;
+  contain: strict;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+#ui-root > * {
+  pointer-events: auto;
 }
 
 #scene-root canvas {
@@ -170,8 +183,13 @@ input:focus-visible {
 }
 
 /* Dark warm ink for bright daylight Sunflower Garden */
+html:has(body[data-page="sunflower"]),
+body[data-page="sunflower"] {
+  background: #bfd6e6;
+}
+
 body[data-page="sunflower"] .hud-title-block {
-  text-shadow: 0 1px 10px rgba(255, 248, 224, 0.65);
+  text-shadow: 0 1px 10px rgba(255, 248, 224, 0.72);
 }
 
 body[data-page="sunflower"] .hud-title {
@@ -184,12 +202,25 @@ body[data-page="sunflower"] .hud-subtitle {
 
 body[data-page="sunflower"] [data-testid="world-progress-label"] {
   color: #3d2e1b !important;
-  text-shadow: 0 1px 8px rgba(255, 248, 224, 0.7) !important;
+  text-shadow: 0 1px 8px rgba(255, 248, 224, 0.78) !important;
+}
+
+body[data-page="sunflower"] .completion-banner {
+  background: rgba(255, 249, 234, 0.94);
+  border: 1px solid rgba(132, 96, 44, 0.28);
+  box-shadow: 0 10px 26px rgba(42, 28, 12, 0.16);
 }
 
 body[data-page="sunflower"] .completion-line {
   color: #2b2013;
-  text-shadow: 0 1px 10px rgba(255, 248, 224, 0.8);
+  text-shadow: none;
+}
+
+body[data-page="sunflower"] .completion-arrow-link {
+  background: #2c2113;
+  color: #fde9b8;
+  border-color: rgba(212, 168, 76, 0.65);
+  box-shadow: none;
 }
 
 .hud-header-right {
@@ -373,16 +404,17 @@ body[data-page="sunflower"] .completion-line {
   width: min(380px, calc(100vw - 32px));
   max-height: min(68vh, 520px);
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 22px 24px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(9, 14, 26, 0.96);
   color: var(--text-primary);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .info-panel.is-open {
@@ -446,10 +478,14 @@ body[data-page="sunflower"] .completion-line {
   font-size: 0.92rem;
   line-height: 1.62;
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .info-panel-body p {
   margin: 0 0 10px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .info-panel-facts {
@@ -495,7 +531,7 @@ body[data-page="sunflower"] .completion-line {
 /* Completion Arrow & Message (appears on worlds when all 3 visited) */
 .completion-banner {
   position: fixed;
-  top: 20px;
+  top: 96px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 42;
@@ -503,61 +539,42 @@ body[data-page="sunflower"] .completion-line {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(11, 16, 28, 0.9);
+  border: 1px solid rgba(242, 210, 139, 0.3);
   text-align: center;
+  max-width: min(420px, calc(100vw - 32px));
   pointer-events: auto;
-  animation: completionFadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes completionFadeIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -10px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
 }
 
 .completion-line {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
   font-weight: 500;
   color: #fff6dc;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
 }
 
 .completion-arrow-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 10px;
   border: 1px solid rgba(242, 210, 139, 0.65);
-  background: rgba(24, 19, 10, 0.92);
+  background: rgba(24, 19, 10, 0.96);
   color: #fde9b8;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
   text-decoration: none;
-  box-shadow: 0 8px 28px rgba(230, 184, 76, 0.28);
-  animation: gentleFloat 2.8s ease-in-out infinite;
+  white-space: nowrap;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .completion-arrow-link:hover {
-  background: rgba(38, 29, 14, 0.96);
-  border-color: rgba(255, 228, 160, 0.9);
-}
-
-@keyframes gentleFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
+  background: rgba(38, 29, 14, 0.98);
+  border-color: rgba(255, 228, 160, 0.95);
 }
 
 /* Final Letter Modal */
@@ -651,6 +668,8 @@ body[data-page="sunflower"] .completion-line {
   line-height: 1.72;
   color: #34291f;
   white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .letter-signoff {

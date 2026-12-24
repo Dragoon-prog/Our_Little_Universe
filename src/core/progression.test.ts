@@ -11,6 +11,7 @@ import {
   resetProgress,
   sanitizeProgress,
   setFlowerState,
+  shouldResetOnHomeLoad,
   STORAGE_KEY,
   type StorageLike,
 } from './progression';
@@ -97,3 +98,14 @@ test('corrupted storage JSON falls back safely and reset clears state', () => {
   assert.equal(reset.oceanVisited, false);
   assert.equal(getVisitedCount(reset), 0);
 });
+
+test('shouldResetOnHomeLoad resets fresh opens and refreshes but keeps internal world navigation', () => {
+  const origin = 'https://dragoon-prog.github.io';
+  assert.equal(shouldResetOnHomeLoad('', '', origin), true);
+  assert.equal(shouldResetOnHomeLoad('', 'https://www.instagram.com/', origin), true);
+  assert.equal(shouldResetOnHomeLoad('', `${origin}/`, origin), true);
+  assert.equal(shouldResetOnHomeLoad('?from=world', '', origin), false);
+  assert.equal(shouldResetOnHomeLoad('?surprise=1', '', origin), false);
+  assert.equal(shouldResetOnHomeLoad('', `${origin}/our-little-universe/worlds/smiski/`, origin), false);
+});
+

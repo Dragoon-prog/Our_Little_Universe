@@ -78,12 +78,51 @@ export function sanitizeProgress(raw: unknown): UniverseProgress {
   return result;
 }
 
+let clearedLegacyLocal = false;
+
 function resolveStorage(custom?: StorageLike): StorageLike | null {
   if (custom) return custom;
-  if (typeof window !== 'undefined' && window.localStorage) {
-    return window.localStorage;
+  if (typeof window !== 'undefined') {
+    if (!clearedLegacyLocal) {
+      clearedLegacyLocal = true;
+      try {
+        window.localStorage?.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+    if (window.sessionStorage) {
+      return window.sessionStorage;
+    }
   }
   return null;
+}
+
+/**
+ * Pure helper deciding whether loading the homepage should reset session
+ * progress so every fresh open of the link starts at the solar system
+ * (without immediately showing the bouquet/letter).
+ */
+export function shouldResetOnHomeLoad(
+  search: string,
+  referrer: string,
+  currentOrigin: string,
+): boolean {
+  const params = new URLSearchParams(search || '');
+  if (params.get('surprise') === '1' || params.get('from') === 'world') {
+    return false;
+  }
+  if (referrer && currentOrigin) {
+    try {
+      const refUrl = new URL(referrer);
+      if (refUrl.origin === currentOrigin && refUrl.pathname.includes('/worlds/')) {
+        return false;
+      }
+    } catch {
+      // Malformed referrer — treat as fresh open
+    }
+  }
+  return true;
 }
 
 export function loadProgress(customStorage?: StorageLike): UniverseProgress {

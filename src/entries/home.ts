@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { createThreeStage } from '../core/renderer';
 import { UniverseAudio } from '../core/audio';
-import { loadProgress, markEnvelopeOpened } from '../core/progression';
-import { navigateTo } from '../core/navigation';
+import { loadProgress, markEnvelopeOpened, resetProgress, shouldResetOnHomeLoad } from '../core/progression';
+import { navigateTo, resolveAppUrl } from '../core/navigation';
 import { mountWorldHud } from '../core/uiShell';
 import { buildSolarSystem } from '../components/planets';
 import { buildGerberaBouquet } from '../components/gerberaBouquet';
@@ -15,8 +15,18 @@ import { SITE_META, WORLDS, type WorldId } from '../config/worlds';
 const sceneRoot = document.getElementById('scene-root')!;
 const uiRoot = document.getElementById('ui-root')!;
 
-const progress = loadProgress();
-const showSurpriseByDefault = progress.finalSurpriseUnlocked;
+const initialSearch = window.location.search;
+const shouldReset = shouldResetOnHomeLoad(
+  initialSearch,
+  document.referrer,
+  window.location.origin,
+);
+const progress = shouldReset ? resetProgress() : loadProgress();
+if (initialSearch.includes('surprise=1') || initialSearch.includes('from=world')) {
+  window.history.replaceState(null, '', resolveAppUrl('/'));
+}
+
+const showSurpriseByDefault = progress.finalSurpriseUnlocked && initialSearch.includes('surprise=1');
 let viewMode: 'solar' | 'bouquet' = showSurpriseByDefault ? 'bouquet' : 'solar';
 
 document.body.dataset.state = viewMode;

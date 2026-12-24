@@ -122,13 +122,19 @@ export function buildBloomingSunflower(
   cup.position.y = -0.08;
   head.add(cup);
 
-  // Central brown seed disk (gradually expands and becomes visible after petals open)
-  const disk = new THREE.Mesh(
-    new THREE.SphereGeometry(0.44, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
-    diskMat,
-  );
+  // Central brown seed disk with planar XZ UV mapping so the radial seed spiral stays centered
+  const diskGeo = new THREE.SphereGeometry(0.44, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  const diskPos = diskGeo.attributes.position;
+  const diskUv = diskGeo.attributes.uv;
+  for (let i = 0; i < diskPos.count; i++) {
+    const u = 0.5 + diskPos.getX(i) / (0.44 * 2.04);
+    const v = 0.5 + diskPos.getZ(i) / (0.44 * 2.04);
+    diskUv.setXY(i, u, v);
+  }
+  diskUv.needsUpdate = true;
+  const disk = new THREE.Mesh(diskGeo, diskMat);
   disk.scale.set(1, 0.36, 1);
-  disk.position.y = 0.03;
+  disk.position.y = 0.05;
   head.add(disk);
 
   // Green outer sepals (separate & curl backward first)

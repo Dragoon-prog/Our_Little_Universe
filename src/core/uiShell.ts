@@ -85,7 +85,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
       </span>
       ${
         showHomeButton
-          ? `<a href="${getHomeUrl()}" class="hud-link-btn" data-nav-home="true" aria-label="Return to Our Little Universe homepage">&larr; Home</a>`
+          ? `<a href="${resolveAppUrl('/?from=world')}" class="hud-link-btn" data-nav-home="true" aria-label="Return to Our Little Universe homepage">&larr; Home</a>`
           : ''
       }
     </div>
@@ -97,7 +97,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
   if (homeBtn) {
     homeBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      navigateTo('/', 360);
+      navigateTo('/?from=world', 360);
     });
   }
 
@@ -163,7 +163,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
     if (arrow) {
       arrow.addEventListener('click', (e) => {
         e.preventDefault();
-        navigateTo('/', 420);
+        navigateTo('/?surprise=1', 420);
       });
     }
   };
@@ -210,7 +210,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
   updateNavLinks();
 
   const homeNav = document.createElement('a');
-  homeNav.href = getHomeUrl();
+  homeNav.href = currentPage === 'home' ? getHomeUrl() : resolveAppUrl('/?from=world');
   homeNav.className = `dock-btn${currentPage === 'home' ? ' is-active' : ''}`;
   homeNav.textContent = 'Universe';
   homeNav.addEventListener('click', (e) => {
@@ -219,7 +219,7 @@ export function mountWorldHud(options: WorldHudOptions): WorldHudHandle {
       return;
     }
     e.preventDefault();
-    navigateTo('/', 360);
+    navigateTo('/?from=world', 360);
   });
   dock.appendChild(homeNav);
 

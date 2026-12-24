@@ -82,6 +82,12 @@ export function buildGerberaBouquet(maxAnisotropy: number): GerberaBouquetHandle
   const stamenRingMat = new THREE.MeshStandardMaterial({ color: 0xe6c15c, roughness: 0.72 });
   const calyxGeo = new THREE.ConeGeometry(0.19, 0.22, 10);
   const centerDiskGeo = new THREE.SphereGeometry(0.24, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  const cPos = centerDiskGeo.attributes.position;
+  const cUv = centerDiskGeo.attributes.uv;
+  for (let i = 0; i < cPos.count; i++) {
+    cUv.setXY(i, 0.5 + cPos.getX(i) / (0.24 * 2.04), 0.5 + cPos.getZ(i) / (0.24 * 2.04));
+  }
+  cUv.needsUpdate = true;
   const stamenRingGeo = new THREE.TorusGeometry(0.23, 0.032, 6, 18);
 
   // Elegant kraft-linen bouquet wrap around stems
