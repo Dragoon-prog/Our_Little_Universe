@@ -2,6 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getAppRootPath, joinAppUrl } from './navigation';
 
+test('getAppRootPath derives exact repo root from bundled /assets/ scriptUrl', () => {
+  assert.equal(
+    getAppRootPath(
+      '/our-little-universe',
+      './',
+      'https://dragoon-prog.github.io/our-little-universe/assets/navigation-123.js',
+    ),
+    '/our-little-universe/',
+  );
+  assert.equal(
+    getAppRootPath(
+      '/our-little-universe/worlds/sunflower/',
+      '/',
+      'https://dragoon-prog.github.io/our-little-universe/assets/navigation-123.js',
+    ),
+    '/our-little-universe/',
+  );
+  assert.equal(
+    getAppRootPath(
+      '/worlds/ocean/',
+      './',
+      'https://example.com/assets/navigation-123.js',
+    ),
+    '/',
+  );
+});
+
 test('getAppRootPath uses explicit absolute base URL when provided', () => {
   assert.equal(getAppRootPath('/worlds/ocean/', '/'), '/');
   assert.equal(
@@ -17,6 +44,7 @@ test('getAppRootPath uses explicit absolute base URL when provided', () => {
 test('getAppRootPath infers app root when built with relative base "./"', () => {
   assert.equal(getAppRootPath('/', './'), '/');
   assert.equal(getAppRootPath('/worlds/ocean/', './'), '/');
+  assert.equal(getAppRootPath('/our-little-universe', './'), '/our-little-universe/');
   assert.equal(getAppRootPath('/our-little-universe/', './'), '/our-little-universe/');
   assert.equal(getAppRootPath('/our-little-universe/index.html', './'), '/our-little-universe/');
   assert.equal(

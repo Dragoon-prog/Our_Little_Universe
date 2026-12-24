@@ -1,24 +1,52 @@
 /**
  * Pure helper to determine the app root pathname for both root domains ("/")
  * and subpath deployments like GitHub Pages ("/our-little-universe/").
+ *
+ * Checks scriptUrl (import.meta.url in production bundles under /assets/) first,
+ * so subpath resolution stays accurate even when the user lands on a repo URL
+ * without a trailing slash (e.g. "/my-repo").
  */
-export function getAppRootPath(pathname: string, baseUrl = '/'): string {
+export function getAppRootPath(pathname: string, baseUrl = '/', scriptUrl?: string): string {
+  if (scriptUrl) {
+    try {
+      const scriptPath = new URL(scriptUrl, 'http://localhost').pathname;
+      const assetsIdx = scriptPath.lastIndexOf('/assets/');
+      if (assetsIdx !== -1) {
+        return `${scriptPath.slice(0, assetsIdx)}/`;
+      }
+    } catch {
+      // ignore malformed URL and continue to fallbacks
+    }
+  }
+
   const trimmedBase = (baseUrl || '/').trim();
-  if (trimmedBase.startsWith('/')) {
+  if (trimmedBase.startsWith('/') && trimmedBase !== '/') {
     return trimmedBase.endsWith('/') ? trimmedBase : `${trimmedBase}/`;
   }
 
-  // Relative base ("./"): infer root from current browser pathname
   const cleanPath = (pathname || '/').split('?')[0].split('#')[0];
   const worldsIdx = cleanPath.indexOf('/worlds/');
   if (worldsIdx !== -1) {
     return `${cleanPath.slice(0, worldsIdx)}/`;
   }
 
-  const normalized = cleanPath.endsWith('/')
-    ? cleanPath
-    : cleanPath.slice(0, cleanPath.lastIndexOf('/') + 1) || '/';
-  return normalized.startsWith('/') ? normalized : `/${normalized}`;
+  if (trimmedBase === '/') {
+    return '/';
+  }
+
+  // Relative base ("./"): infer root from current browser pathname.
+  // Treat extensionless paths like "/my-repo" as directories, not files.
+  if (cleanPath.endsWith('/')) {
+    return cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
+  }
+  const lastSegment = cleanPath.split('/').pop() || '';
+  if (lastSegment && !lastSegment.includes('.')) {
+    const dir = `${cleanPath}/`;
+    return dir.startsWith('/') ? dir : `/${dir}`;
+  }
+
+  const parent = cleanPath.slice(0, cleanPath.lastIndexOf('/') + 1) || '/';
+  return parent.startsWith('/') ? parent : `/${parent}`;
 }
 
 /**
@@ -31,17 +59,22 @@ export function joinAppUrl(appRoot: string, path: string): string {
   if (!clean) {
     return root;
   }
-  if (clean.startsWith('?') || clean.startsWith('#')) {
-    return `${root}${clean}`;
-  }
   return `${root}${clean}`;
 }
 
 function readRuntimeBaseUrl(): string {
   try {
-    return import.meta.env?.BASE_URL || '/';
+    return import.meta.env.BASE_URL || '/';
   } catch {
     return '/';
+  }
+}
+
+function readScriptUrl(): string | undefined {
+  try {
+    return typeof import.meta !== 'undefined' ? import.meta.url : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -50,7 +83,7 @@ export function resolveAppUrl(path: string): string {
     return path;
   }
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
-  const appRoot = getAppRootPath(pathname, readRuntimeBaseUrl());
+  const appRoot = getAppRootPath(pathname, readRuntimeBaseUrl(), readScriptUrl());
   return joinAppUrl(appRoot, path);
 }
 
